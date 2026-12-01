@@ -21,6 +21,10 @@ COPY --from=builder /app/.venv /app/.venv
 
 COPY . .
 
+RUN SECRET_KEY=build-only-secret \ 
+    ALLOWED_HOSTS=localhost \
+    python manage.py collectstatic --noinput
+
 #Place the virual environment binaries directly into the PATH
 ENV PATH="/app/.venv/bin:$PATH"
 
@@ -28,4 +32,7 @@ COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
 ENTRYPOINT ["/entrypoint.sh"]
-CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+CMD ["gunicorn", "securityaudit.wsgi:application", \
+     "--bind", "0.0.0.0:8000", \
+     "--workers", "3", \
+     "--control-socket", "/tmp/gunicorn.ctl"]
