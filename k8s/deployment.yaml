@@ -16,8 +16,25 @@ spec:
     spec:
       containers:
       - name: security-audit
-        image: scanner-app:latest
+        image: scanner-app:${GIT_SHA}
         imagePullPolicy: IfNotPresent
+        startupProbe:
+          httpGet:
+            path: /healthz/
+            port: 8000
+          failureThreshold: 30
+          periodSeconds: 2
+        livenessProbe:
+          httpGet:
+            path: /healthz/
+            port: 8000
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /readyz/
+            port: 8000
+          periodSeconds: 5 
+          timeoutSeconds: 3
         ports:
         - containerPort: 8000
         envFrom:
