@@ -4,7 +4,7 @@ from urllib.parse import urlsplit
 
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
-from django.db import DatabaseError
+from django.db import DatabaseError, connection
 from django.db.models import Avg
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
@@ -221,3 +221,22 @@ def export_reports_csv(request):
         writer.writerow([audit.url, audit.score, audit.created_at.strftime("%Y-%m-%d")])
 
     return response
+
+
+def healthz(request):
+    try:
+        return JsonResponse({"status": "ok"})
+    except DatabaseError:
+        return JsonResponse({"status": "unhealthy"}, status=503)
+
+
+def readyz(request):
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+            cursor.fetchone()
+        return JsonResponse({"status": "ready"})
+    except DatabaseError:
+        return JsonResponse({"status": "not ready"}, status=503)
+
+    return JsonResponse({"status": "ready"})

@@ -12,4 +12,6 @@ urlpatterns = [
     path("logout/", views.logout_view, name="logout"),
     path("dashboard/", views.dashboard_view, name="dashboard"),
     path("dashboard/csv/", views.export_reports_csv, name="dashboard/csv"),
+    path("healthz/", views.healthz, name="health_check"),
+    path("readyz/", views.readyz, name="readiness_check"),
 ]

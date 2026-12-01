@@ -9,7 +9,7 @@ COPY pyproject.toml uv.lock ./
 
 # Sync dependencies without dev packages into a dedicated virtualenv
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen --no-dev
+    uv sync --frozen 
 
 # Stage 2: Final minimal runtinme image
 
