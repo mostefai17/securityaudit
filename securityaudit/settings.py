@@ -25,12 +25,39 @@ load_dotenv(os.path.join(BASE_DIR, ".env"))
 
 # SECURITY WARNING: keep the secret key used in production secret!
 
-SECRET_KEY = os.environ.get("SECRET_KEY", "dev-fallback-secret-key-12345-abcde")  # noqa: F811
+SECRET_KEY = os.environ.get("SECRET_KEY")  # noqa:F811
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv("DEBUG", "False").lower() in ("true", "1", "y")
 
-ALLOWED_HOSTS = ["*", "192.168.49.2", "localhost", "127.0.0.1"]
+ALLOWED_HOSTS = [
+    host.strip() for host in os.getenv("ALLOWED_HOSTS", "").split(",") if host.strip()
+]
+
+CSRF_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+
+SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE", "True").lower() in (
+    "true",
+    "1",
+    "y",
+)
+
+CSRF_COOKIE_SECURE = os.getenv("CSRF_COOKIE_SECURE", "True").lower() in (
+    "true",
+    "1",
+    "y",
+)
+
+SECURE_SSL_REDIRECT = os.getenv("SECURE_SSL_REDIRECT", "True").lower() in (
+    "true",
+    "1",
+    "y",
+)
+
 # Application definition
 
 INSTALLED_APPS = [
