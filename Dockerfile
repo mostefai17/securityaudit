@@ -21,9 +21,9 @@ COPY --from=builder /app/.venv /app/.venv
 
 COPY . .
 
-RUN SECRET_KEY=build-only-secret \ 
+RUN SECRET_KEY=build-only-secret \
     ALLOWED_HOSTS=localhost \
-    python manage.py collectstatic --noinput
+    /app/.venv/bin/python manage.py collectstatic --noinput
 
 #Place the virual environment binaries directly into the PATH
 ENV PATH="/app/.venv/bin:$PATH"
