@@ -5,7 +5,6 @@ from django.db import models
 
 # Create your models here.
 class User(AbstractUser):
-    username = models.CharField(max_length=150, unique=True)
     email = models.EmailField(unique=True)
 
 
