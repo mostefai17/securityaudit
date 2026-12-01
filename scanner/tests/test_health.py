@@ -6,9 +6,7 @@ pytestmark = pytest.mark.django_db
 def test_healthz(client):
     response = client.get("/healthz/", secure=True)
     if response:
-        assert response.status_code == 200, (
-            f"Redirect to: {response.headers.get('Location')}"
-        )
+        assert response.status_code == 200
         assert response.json() == {"status": "ok"}
     else:
         assert response.status_code == 301
