@@ -8,6 +8,7 @@ def test_fetch(requests_mock):
     requests_mock.get(url, text=mocked_html, status_code=200)
     result = fetch(url)
 
+    assert result is not None
     assert result.text == mocked_html
 
 

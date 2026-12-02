@@ -224,10 +224,7 @@ def export_reports_csv(request):
 
 
 def healthz(request):
-    try:
-        return JsonResponse({"status": "ok"})
-    except DatabaseError:
-        return JsonResponse({"status": "unhealthy"}, status=503)
+    return JsonResponse({"status": "ok"})
 
 
 def readyz(request):
@@ -238,5 +235,3 @@ def readyz(request):
         return JsonResponse({"status": "ready"})
     except DatabaseError:
         return JsonResponse({"status": "not ready"}, status=503)
-
-    return JsonResponse({"status": "ready"})

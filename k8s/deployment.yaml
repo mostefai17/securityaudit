@@ -14,50 +14,67 @@ spec:
       labels:
         app: security-audit-app
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
       containers:
-      - name: security-audit
-        image: scanner-app:${GIT_SHA}
-        imagePullPolicy: IfNotPresent
-        startupProbe:
-          httpGet:
-            path: /healthz/
-            port: 8000
-          failureThreshold: 30
-          periodSeconds: 2
-        livenessProbe:
-          httpGet:
-            path: /healthz/
-            port: 8000
-          periodSeconds: 10
-        readinessProbe:
-          httpGet:
-            path: /readyz/
-            port: 8000
-          periodSeconds: 5 
-          timeoutSeconds: 3
-        ports:
-        - containerPort: 8000
-        envFrom:
-        - configMapRef:
-            name: django-configmap
-        - secretRef:
-            name: django-secrets
-        env:
-        - name: PYTHONUNBUFFERED
-          value: "1"
-        
+        - name: security-audit
+          # The documented Minikube flow substitutes an immutable Git SHA tag.
+          image: scanner-app:local
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          startupProbe:
+            httpGet:
+              path: /healthz/
+              port: 8000
+            failureThreshold: 30
+            periodSeconds: 2
+          livenessProbe:
+            httpGet:
+              path: /healthz/
+              port: 8000
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /readyz/
+              port: 8000
+            periodSeconds: 5
+            timeoutSeconds: 3
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: django-configmap
+            - secretRef:
+                name: django-secrets
+          env:
+            - name: PYTHONUNBUFFERED
+              value: "1"
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+      volumes:
+        - name: tmp
+          emptyDir: {}
 
----
 apiVersion: v1
 kind: Service
 metadata:
   name: django-scanner-service
 spec:
-  type: NodePort # Exposes the service outside the cluster on Minikube
+  type: NodePort
   selector:
     app: security-audit-app
   ports:
     - protocol: TCP
-      port: 8000      # The port the service listens on inside the cluster
-      targetPort: 8000 # The port your Django app runs on inside the container
-      nodePort: 30080  # Optional: Fixed external port (must be between 30000-32767)
+      port: 8000
+      targetPort: 8000
+      nodePort: 30080
