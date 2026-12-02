@@ -1,5 +1,6 @@
 {
   "venvPath": ".",
-  "venv": "venv",
-  "reportUnnecessaryTypeIgnoreComment": false
+  "venv": ".venv",
+  "reportUnnecessaryTypeIgnoreComment": false,
+  "exclude": ["**/migrations/**"]
 }
