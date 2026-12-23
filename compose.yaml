@@ -28,7 +28,7 @@ services:
           "-c",
           "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz/', timeout=2)",
         ]
-      interval: 30
+      interval: 30s
       timeout: 3s
       retries: 3
       start_period: 10s
@@ -55,10 +55,6 @@ services:
         # Rebuild the image on changes to the `pyproject.toml`
         - action: rebuild
           path: ./pyproject.toml
-
-  db:
-    image: postgres:16-alpine
-
     ports:
       - "5433:5432"
 
