@@ -59,3 +59,25 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+    develop:
+      # Create a `watch` configuration to update the app
+      watch:
+        # Sync the working directory with the `/app` directory in the container
+        - action: sync
+          path: .
+          target: /app
+          # Exclude the project virtual environment
+          ignore:
+            - .venv/
+            - .idea/
+
+        # Rebuild the image on changes to the `pyproject.toml`
+        - action: rebuild
+          path: ./pyproject.toml
+    ports:
+      - "5433:5432"
+
+    env_file:
+      - .env
+
+    user: root
