@@ -6,7 +6,13 @@ from django.contrib.auth.forms import UserCreationForm
 class WebsiteForm(forms.Form):
     website = forms.URLField(
         label="your website",
-        widget=forms.URLInput(attrs={"placeholder": "https://example.com"}),
+        widget = forms.URLInput(
+            attrs={
+                "class": "form-control form-control-lg",
+                "placeholder": "https://example.com",
+                "autocomplete": "url"
+                }
+            ),
         error_messages={"invalid": "Please enter a valid URL."},
     )
 
