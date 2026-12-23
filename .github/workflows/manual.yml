@@ -1,14 +1,12 @@
-name: Manual deploy
+name: Manual deployment validation
 
-# Started by hand from the Actions tab ("Run workflow" button), never on push.
-# Choose a target environment, and the deployment waits for the approvals
-# configured on that GitHub Environment before it runs.
+# Deployment is intentionally not automated until a hosting target is selected.
 
 on:
   workflow_dispatch:
     inputs:
       environment:
-        description: "Target environment"
+        description: "Validation label only; no deployment target is configured"
         required: true
         default: staging
         type: choice
@@ -17,9 +15,8 @@ on:
 permissions:
   contents: read
 
-# Only one deployment per environment at a time.
 concurrency:
-  group: deploy-${{ inputs.environment }}
+  group: deployment-validation-${{ inputs.environment }}
   cancel-in-progress: false
 
 jobs:
@@ -50,12 +47,9 @@ jobs:
       - name: Build the container image
         run: docker build -t securityaudit:${{ github.sha }} .
 
-  # Approval rules and secrets come from the environment named in the input.
-  deploy:
+  deployment_not_configured:
     needs: verify
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    environment: ${{ inputs.environment }}
     steps:
-      - name: Deploy
-        run: echo "Deploying ${{ github.sha }} to ${{ inputs.environment }}"
+      - name: Explain deployment status
+        run: echo "No deployment target is configured. This workflow only validates the image for ${{ inputs.environment }}."

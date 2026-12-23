@@ -7,9 +7,9 @@ COPY --from=ghcr.io/astral-sh/uv:0.5.0 /uv /uvx /bin/
 # Copy configuration files for dependancy installaiton
 COPY pyproject.toml uv.lock ./
 
-# Sync dependencies without dev packages into a dedicated virtualenv
+# Keep development tools out of the runtime image.
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen 
+    uv sync --frozen --no-dev
 
 # Stage 2: Final minimal runtinme image
 
@@ -25,11 +25,18 @@ RUN SECRET_KEY=build-only-secret \
     ALLOWED_HOSTS=localhost \
     /app/.venv/bin/python manage.py collectstatic --noinput
 
-#Place the virual environment binaries directly into the PATH
 ENV PATH="/app/.venv/bin:$PATH"
 
 COPY entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
+RUN chmod 0555 /entrypoint.sh \
+    && addgroup --gid 1000 app \
+    && adduser --uid 1000 --ingroup app --no-create-home --disabled-password --gecos "" app \
+    && chown -R app:app /app
+
+USER 1000:1000
+
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz/', timeout=2).read()" || exit 1
 
 ENTRYPOINT ["/entrypoint.sh"]
 CMD ["gunicorn", "securityaudit.wsgi:application", \

@@ -14,9 +14,7 @@ def test_security_headers_all_present():
         "Referrer-Policy": "strict-origin-when-cross-origin",
         "Permissions-Policy": "geolocation=()",
     }
-    # Act
     result = security_headers(response=mock_response)
-    # Assert
     assert isinstance(result["headers"], dict)
     assert result["score"] == 7
     assert result["max_score"] == 7

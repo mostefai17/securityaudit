@@ -7,6 +7,7 @@ spec:
     - port: 5432
       protocol: TCP
 ---
+# Render with envsubst after setting DB_HOST_IP to the reachable database IP.
 apiVersion: v1
 kind: Endpoints
 metadata:

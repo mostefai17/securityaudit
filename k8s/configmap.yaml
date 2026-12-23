@@ -4,9 +4,12 @@ metadata:
   name: django-configmap
   namespace: default
 data:
-  ALLOWED_HOSTS: "192.168.49.1, localhost"
+  ALLOWED_HOSTS: "192.168.49.2,127.0.0.1,localhost"
   DEBUG: "False"
-  CSRF_TRUSTED_ORIGINS: "https://192.168.49.2:30080"
+  CSRF_TRUSTED_ORIGINS: "http://192.168.49.2:30080"
+  SECURE_SSL_REDIRECT: "False"
+  SESSION_COOKIE_SECURE: "False"
+  CSRF_COOKIE_SECURE: "False"
   POSTGRES_HOST: "postgres-external"
   POSTGRES_NAME: "security_audit"
   POSTGRES_PORT: "5432"
